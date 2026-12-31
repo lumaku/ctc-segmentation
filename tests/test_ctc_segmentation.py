@@ -69,6 +69,19 @@ def test_determine_utterance_segments():
             assert segments[i][j] == correct_segments[i][j]
 
 
+def test_confidence_includes_last_complete_window():
+    """Score both windows in frames [2, 5) without using the next frame."""
+    config = CtcSegmentationParameters()
+    config.index_duration = 1.0
+    config.score_min_mean_over_L = 2
+    char_probs = np.array([-100.0, -100.0, -1.0, -2.0, -8.0, -100.0])
+    timings = np.arange(6) + 0.5
+    segments = determine_utterance_segments(
+        config, [1, 5], char_probs, timings, ["cat"]
+    )
+    assert segments == [(2.0, 5.0, -5.0)]
+
+
 def test_prepare_text():
     """Test the prepare_text function for CTC segmentation.
 

@@ -401,7 +401,8 @@ def determine_utterance_segments(config, utt_begin_indices, char_probs, timings,
             min_avg = char_probs[start_t:end_t].mean()
         else:
             min_avg = np.float64(0.0)
-            for t in range(start_t, end_t - n):
+            # The last complete window ends at end_t (exclusive).
+            for t in range(start_t, end_t - n + 1):
                 min_avg = min(min_avg, char_probs[t : t + n].mean())
         segments.append((start, end, min_avg))
     return segments
